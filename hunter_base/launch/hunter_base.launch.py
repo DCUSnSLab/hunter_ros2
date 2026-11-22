@@ -87,12 +87,6 @@ def generate_launch_description():
         ],
     )
 
-    velocity_extractor_node = Node(
-        package='hunter_base',
-        executable='velocity_extractor_node',
-        output='screen',
-        emulate_tty=True)
-
     hunter_state_parser_node = Node(
         package='hunter_base',
         executable='hunter_state_parser_node',
@@ -110,6 +104,5 @@ def generate_launch_description():
         sim_control_rate_arg,
         remote_status_arg,
         vehicle_container,
-        velocity_extractor_node,
         hunter_state_parser_node
     ])
