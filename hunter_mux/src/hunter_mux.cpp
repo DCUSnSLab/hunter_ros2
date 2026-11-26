@@ -66,8 +66,14 @@ class MuxNode : public rclcpp::Node {
                                                   });
     estop_request_sub_ =
         create_subscription<Empty>("~/input/estop", 10, [this](Empty::ConstSharedPtr) {
-          mux_.request_estop();
-          RCLCPP_WARN(get_logger(), "e-stop requested");
+          mux_.request_estop(cause_operator);
+          RCLCPP_WARN(get_logger(), "e-stop requested by the operator");
+          publish_final(mux_.select(Clock::now()));
+        });
+    estop_server_sub_ =
+        create_subscription<Empty>("~/input/estop_server", 10, [this](Empty::ConstSharedPtr) {
+          mux_.request_estop(cause_server);
+          RCLCPP_WARN(get_logger(), "e-stop requested by the server");
           publish_final(mux_.select(Clock::now()));
         });
     estop_reset_sub_ =
@@ -129,6 +135,7 @@ class MuxNode : public rclcpp::Node {
     estop_status->is_estop = s.is_estop;
     estop_status->bridge_flag = bridge_estop_.bridge_flag;
     estop_status->mux_flag = s.mux_flag;
+    estop_status->latch_cause = s.latch_cause;
     estop_status_pub_->publish(std::move(estop_status));
   }
 
@@ -146,6 +153,7 @@ class MuxNode : public rclcpp::Node {
   rclcpp::Subscription<Twist>::SharedPtr teleop_sub_;
   rclcpp::Subscription<EStopStatus>::SharedPtr estop_sub_;
   rclcpp::Subscription<Empty>::SharedPtr estop_request_sub_;
+  rclcpp::Subscription<Empty>::SharedPtr estop_server_sub_;
   rclcpp::Subscription<Empty>::SharedPtr estop_reset_sub_;
   rclcpp::Subscription<CmdMode>::SharedPtr cmd_mode_sub_;
   rclcpp::TimerBase::SharedPtr timer_;

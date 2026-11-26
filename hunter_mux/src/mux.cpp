@@ -8,6 +8,7 @@ Mux::Mux(std::chrono::duration<double> cmd_vel_timeout,
 
 void Mux::reset_estop(Clock::time_point now) {
   latched_ = false;
+  latch_cause_ = cause_none;
   select(now);
 }
 
@@ -20,8 +21,14 @@ Selection Mux::select(Clock::time_point now) {
   if (allow_remote_ && remote_mode_requested && s.nav_active && !s.teleop_active) {
     s.mux_flag = mux_flag_remote_without_teleop;
   }
-  latched_ = latched_ || bridge_estop_ || s.mux_flag != 0;
+  if (bridge_estop_) {
+    latch(cause_bridge);
+  }
+  if (s.mux_flag != 0) {
+    latch(cause_mux);
+  }
   s.is_estop = latched_;
+  s.latch_cause = latch_cause_;
 
   if (s.is_estop) {
     return s;

@@ -114,10 +114,21 @@ TEST(Mux, ResetReleasesTheLatchOnceTheCauseIsGone) {
 TEST(Mux, RequestedEstopLatchesUntilReset) {
   Mux mux = make_mux(true, hunter_mux::mode_remote);
   mux.on_teleop(t0);
-  mux.request_estop();
+  mux.request_estop(hunter_mux::cause_server);
   EXPECT_TRUE(mux.select(t0).is_estop);
+  EXPECT_EQ(mux.select(t0).latch_cause, hunter_mux::cause_server);
   mux.reset_estop(t0);
   EXPECT_EQ(mux.select(t0).source, hunter_mux::source_teleop);
+  EXPECT_EQ(mux.select(t0).latch_cause, hunter_mux::cause_none);
+}
+
+TEST(Mux, TheFirstCauseIsKeptAfterItClears) {
+  Mux mux = make_mux(false, hunter_mux::mode_nav);
+  mux.set_bridge_estop(true);
+  mux.select(t0);
+  mux.set_bridge_estop(false);
+  mux.request_estop(hunter_mux::cause_operator);
+  EXPECT_EQ(mux.select(t0).latch_cause, hunter_mux::cause_bridge);
 }
 
 TEST(Mux, RemoteWithoutTeleopStaysLatchedWhenTeleopResumes) {

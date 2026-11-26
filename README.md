@@ -14,10 +14,12 @@ hunter_mux publishes `/final_cmd` from navigation (`~/input/cmd_vel`) or remote 
 (`~/input/teleop_cmd`), chosen by `~/input/cmd_mode` (1 navigation, 2 remote; remote only when
 `remote_status` is true, set with `remote_status:=true` on `hunter_base.launch.py`).
 
-An e-stop stays latched until a reset, whatever caused it: a request on `~/input/estop`, the bridge
-flag on `~/input/estop_status`, or remote mode with navigation running and no teleop command. An
-empty message on `~/input/estop_reset` releases it only once no cause is still active. The state is
-on `~/output/estop_status`.
+An e-stop stays latched until a reset, whatever caused it: a request from the operator on
+`~/input/estop`, a request from the server on `~/input/estop_server`, the bridge flag on
+`~/input/estop_status`, or remote mode with navigation running and no teleop command. An empty
+message on `~/input/estop_reset` releases it only once no cause is still active. The state is on
+`~/output/estop_status`; its `latch_cause` keeps the cause that set the latch (1 hunter_mux, 2
+bridge, 3 operator, 4 server) after that cause clears, until the reset.
 
 ## Communication interface setup
 

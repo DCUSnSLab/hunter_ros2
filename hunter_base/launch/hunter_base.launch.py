@@ -76,6 +76,7 @@ def generate_launch_description():
                     ('~/input/teleop_cmd', '/remote/teleop_cmd'),
                     ('~/input/estop_status', '/remote/estop_status'),
                     ('~/input/estop', '/remote/estop'),
+                    ('~/input/estop_server', '/remote/estop_server'),
                     ('~/input/estop_reset', '/remote/estop_reset'),
                     ('~/input/cmd_mode', '/remote/cmd_mode'),
                     ('~/output/final_cmd', '/final_cmd'),
