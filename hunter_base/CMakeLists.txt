@@ -53,15 +53,29 @@ set(DEPENDENCIES
 add_library(hunter_base_component SHARED
     src/hunter_base_ros.cpp
     src/bicycle_model.cpp)
-target_link_libraries(hunter_base_component ugv_sdk ascent)
-ament_target_dependencies(hunter_base_component rclcpp rclcpp_components ${DEPENDENCIES})
+target_link_libraries(hunter_base_component
+  ugv_sdk
+  ascent
+  rclcpp::rclcpp
+  rclcpp_components::component
+  tf2::tf2
+  tf2_ros::tf2_ros
+  tf2_geometry_msgs::tf2_geometry_msgs
+  ${geometry_msgs_TARGETS}
+  ${hunter_msgs_TARGETS}
+  ${nav_msgs_TARGETS}
+  ${sensor_msgs_TARGETS}
+  ${std_msgs_TARGETS})
 rclcpp_components_register_node(hunter_base_component
   PLUGIN "westonrobot::HunterBaseRos"
   EXECUTABLE hunter_base_node)
 
 add_executable(hunter_state_parser_node
     src/hunter_state_parser_node.cpp)
-ament_target_dependencies(hunter_state_parser_node rclcpp std_msgs hunter_msgs)
+target_link_libraries(hunter_state_parser_node
+  rclcpp::rclcpp
+  ${hunter_msgs_TARGETS}
+  ${std_msgs_TARGETS})
 
 install(TARGETS hunter_base_component
   ARCHIVE DESTINATION lib

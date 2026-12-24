@@ -20,9 +20,13 @@ add_library(mux STATIC src/mux.cpp)
 set_target_properties(mux PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(mux_component SHARED src/hunter_mux.cpp)
-target_link_libraries(mux_component mux)
-ament_target_dependencies(mux_component rclcpp rclcpp_components geometry_msgs hunter_mux_msgs
-  std_msgs)
+target_link_libraries(mux_component
+  mux
+  rclcpp::rclcpp
+  rclcpp_components::component
+  ${geometry_msgs_TARGETS}
+  ${hunter_mux_msgs_TARGETS}
+  ${std_msgs_TARGETS})
 rclcpp_components_register_node(mux_component
   PLUGIN "hunter_mux::MuxNode"
   EXECUTABLE hunter_mux_node)
