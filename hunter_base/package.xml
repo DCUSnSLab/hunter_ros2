@@ -21,6 +21,7 @@
   <depend>ugv_sdk</depend>
   <depend>hunter_msgs</depend>
   <depend>tf2_geometry_msgs</depend>
+  <exec_depend>capa_components</exec_depend>
   <exec_depend>hunter_mux</exec_depend>
 
   <test_depend>ament_cmake_cppcheck</test_depend>

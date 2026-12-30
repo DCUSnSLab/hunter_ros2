@@ -41,8 +41,8 @@ def generate_launch_description():
     vehicle_container = ComposableNodeContainer(
         name='vehicle_container',
         namespace='',
-        package='rclcpp_components',
-        executable='component_container',
+        package='capa_components',
+        executable='capa_component_container',
         output='screen',
         emulate_tty=True,
         composable_node_descriptions=[
