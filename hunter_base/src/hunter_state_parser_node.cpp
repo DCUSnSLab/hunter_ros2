@@ -1,12 +1,15 @@
 #include <cmath>
 #include <rclcpp/rclcpp.hpp>
+#include <rclcpp_components/register_node_macro.hpp>
 #include <std_msgs/msg/float64.hpp>
 
 #include "hunter_msgs/msg/hunter_status.hpp"
 
+namespace hunter_base {
 class HunterStateParserNode : public rclcpp::Node {
  public:
-  HunterStateParserNode() : Node("hunter_state_parser") {
+  explicit HunterStateParserNode(const rclcpp::NodeOptions &options)
+      : Node("hunter_state_parser", options) {
     const std::string status_topic =
         this->declare_parameter<std::string>("status_topic", "/hunter_status");
     const std::string speed_topic =
@@ -40,10 +43,6 @@ class HunterStateParserNode : public rclcpp::Node {
   rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr speed_pub_;
   rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr steer_pub_;
 };
+}  // namespace hunter_base
 
-int main(int argc, char* argv[]) {
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<HunterStateParserNode>());
-  rclcpp::shutdown();
-  return 0;
-}
+RCLCPP_COMPONENTS_REGISTER_NODE(hunter_base::HunterStateParserNode)

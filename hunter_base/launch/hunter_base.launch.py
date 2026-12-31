@@ -4,7 +4,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import ComposableNodeContainer, Node
+from launch_ros.actions import ComposableNodeContainer
 from launch_ros.descriptions import ComposableNode
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -37,7 +37,7 @@ def generate_launch_description():
     use_sim_time = LaunchConfiguration('use_sim_time')
     intra = [{'use_intra_process_comms': True}]
 
-    # hunter_base and hunter_mux share one process so /final_cmd stays intra-process.
+    # One process, so /final_cmd and /hunter_status stay intra-process.
     vehicle_container = ComposableNodeContainer(
         name='vehicle_container',
         namespace='',
@@ -85,14 +85,14 @@ def generate_launch_description():
                 ],
                 extra_arguments=intra,
             ),
+            ComposableNode(
+                package='hunter_base',
+                plugin='hunter_base::HunterStateParserNode',
+                name='hunter_state_parser',
+                extra_arguments=intra,
+            ),
         ],
     )
-
-    hunter_state_parser_node = Node(
-        package='hunter_base',
-        executable='hunter_state_parser_node',
-        output='screen',
-        emulate_tty=True)
 
     return LaunchDescription([
         use_sim_time_arg,
@@ -105,5 +105,4 @@ def generate_launch_description():
         sim_control_rate_arg,
         remote_status_arg,
         vehicle_container,
-        hunter_state_parser_node
     ])

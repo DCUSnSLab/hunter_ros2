@@ -70,20 +70,21 @@ rclcpp_components_register_node(hunter_base_component
   PLUGIN "westonrobot::HunterBaseRos"
   EXECUTABLE hunter_base_node)
 
-add_executable(hunter_state_parser_node
+add_library(hunter_state_parser_component SHARED
     src/hunter_state_parser_node.cpp)
-target_link_libraries(hunter_state_parser_node
+target_link_libraries(hunter_state_parser_component
   rclcpp::rclcpp
+  rclcpp_components::component
   ${hunter_msgs_TARGETS}
   ${std_msgs_TARGETS})
+rclcpp_components_register_node(hunter_state_parser_component
+  PLUGIN "hunter_base::HunterStateParserNode"
+  EXECUTABLE hunter_state_parser_node)
 
-install(TARGETS hunter_base_component
+install(TARGETS hunter_base_component hunter_state_parser_component
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin)
-
-install(TARGETS hunter_state_parser_node
-  DESTINATION lib/${PROJECT_NAME})
 
 install(DIRECTORY launch
   DESTINATION share/${PROJECT_NAME}/)
